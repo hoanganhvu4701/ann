@@ -101,6 +101,18 @@
 </style>
 <style>.marquee{display:none!important}</style>
 <style>.cata-track{cursor:grab;user-select:none}.cata-track:active{cursor:grabbing}</style>
+<style>
+.cata{overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.cata.drag,.cata.drag *{cursor:grabbing}
+.cata-track{overflow:visible!important;scroll-snap-type:none!important;will-change:transform}
+.cata-item,.cata-item img{-webkit-user-drag:none}
+</style>
+<style>
+.hero.full .cata-track{display:block;overflow:hidden!important;transform:none}
+.hero.full .cata-item{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.hero.full .cata-item.on{visibility:visible;z-index:1}
+.hero.full .cata-item.in{visibility:visible;z-index:2;clip-path:inset(0 0 0 100%)}
+</style>
 </head><body>
 <title>A.N.N Minimalist Design</title>
 <meta name="claude:search" content="Trang web bằng tiếng Việt cho A.N.N Minimalist Design, studio tư vấn thiết kế và thi công nội thất. Trang chủ có bản vẽ mặt bằng tự vẽ, số liệu, danh sách dự án, quy trình, hỏi đáp và form đặt lịch. Bấm vào từng dự án để xem trang chi tiết có thông số, câu chuyện, thư viện ảnh và bảng vật liệu. Màu vàng, đen và đỏ đô, giao diện sáng tối.">
@@ -1062,17 +1074,34 @@ body:has(#adm) .soc-float{display:none}
     var w=document.createElement('div');w.className='cata';
     w.innerHTML='<div class="cata-track">'+list.map(function(p){return '<a class="cata-item" href="#project-'+p.id+'"><img src="'+p.photos[0]+'" alt="'+p.name+'" draggable="false"><span>'+p.name+'</span></a>';}).join('')+'</div>';
     box.insertBefore(w,$('.plan-note'));
-    var t=w.firstChild, timer, x0=null, s0=0, moved=false;
-    function go(d){var n=Math.round(t.scrollLeft/t.clientWidth)+d;t.scrollTo({left:((n+list.length)%list.length)*t.clientWidth,behavior:'smooth'});}
-    var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function restart(){clearInterval(timer);if(!still)timer=setInterval(function(){if(x0===null&&t.clientWidth)go(1);},15000);}
-    t.addEventListener('pointerdown',function(e){moved=false;restart();if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;s0=t.scrollLeft;t.style.scrollSnapType='none';});
-    window.addEventListener('pointermove',function(e){if(x0===null)return;var d=e.clientX-x0;if(Math.abs(d)>5)moved=true;t.scrollLeft=s0-d;});
-    window.addEventListener('pointerup',function(e){if(x0===null)return;var d=e.clientX-x0,n=Math.round(s0/t.clientWidth);x0=null;if(Math.abs(d)>50)n+=d<0?1:-1;
-      t.scrollTo({left:Math.max(0,Math.min(list.length-1,n))*t.clientWidth,behavior:'smooth'});setTimeout(function(){t.style.scrollSnapType='';},600);restart();});
-    t.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;}},true);
-    t.addEventListener('touchend',restart,{passive:true});
-    restart();
+    var t=w.firstChild, items=[].slice.call(t.children), N=items.length, i=0, k=null, dir=1, pr=0, busy=false, timer, x0=null, moved=false;
+    var still=matchMedia('(prefers-reduced-motion: reduce)').matches, EASE='cubic-bezier(.77,0,.18,1)';
+    function clip(d,p){var r=((1-p)*100)+'%';return d>0?'inset(0 0 0 '+r+')':'inset(0 '+r+' 0 0)';}
+    function anim(el,frames,ms,ease){return el.animate(frames,{duration:still?1:ms,easing:ease||'linear',fill:'forwards'});}
+    function reset(el){el.getAnimations().forEach(function(a){a.cancel();});}
+    function drift(){var m=items[i].querySelector('img');reset(m);if(!still)anim(m,[{transform:'scale(1)'},{transform:'scale(1.1)'}],16000);}
+    function set(){items.forEach(function(a,j){reset(a);a.classList.toggle('on',j===i);a.classList.remove('in');a.style.clipPath='';if(j!==i)reset(a.querySelector('img'));});}
+    function prepare(d){var n=(i+d+N)%N;if(k!==null&&k!==n){items[k].classList.remove('in');}k=n;dir=d;items[k].classList.add('in');}
+    function finish(ok){
+      var a=items[k], to=ok?1:0, ms=ok?1100-pr*600:350;busy=true;
+      var run=anim(a,[{clipPath:clip(dir,pr)},{clipPath:clip(dir,to)}],ms,EASE);
+      if(ok){var m=a.querySelector('img');reset(m);anim(m,[{transform:'scale(1.3)'},{transform:'scale(1)'}],ms+300,'cubic-bezier(.2,.7,.2,1)');}
+      run.onfinish=function(){if(ok)i=k;k=null;pr=0;busy=false;set();if(ok)setTimeout(function(){if(!busy&&x0===null)drift();},still?0:320);};
+    }
+    function next(){if(N<2||busy||x0!==null||document.hidden)return;prepare(1);pr=0;finish(true);}
+    function restart(){clearInterval(timer);if(!still)timer=setInterval(next,15000);}
+    function end(){if(x0===null)return;x0=null;w.classList.remove('drag');if(k!==null)finish(pr>.15);restart();}
+    w.addEventListener('dragstart',function(e){e.preventDefault();});
+    w.addEventListener('pointerdown',function(e){if(e.button||busy||N<2)return;x0=e.clientX;moved=false;});
+    window.addEventListener('pointermove',function(e){if(x0===null)return;
+      if(e.pointerType==='mouse'&&!(e.buttons&1)){end();return;}
+      var dx=e.clientX-x0;if(!moved&&Math.abs(dx)<6)return;
+      moved=true;w.classList.add('drag');prepare(dx<0?1:-1);pr=Math.min(1,Math.abs(dx)/w.clientWidth);items[k].style.clipPath=clip(dir,pr);});
+    window.addEventListener('pointerup',end);
+    window.addEventListener('pointercancel',end);
+    window.addEventListener('blur',end);
+    w.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;}},true);
+    set();drift();restart();
   })();
 
   /* ===== ẢNH NỀN TRÀN MÀN HÌNH ===== */
