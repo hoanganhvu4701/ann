@@ -249,7 +249,7 @@ footer{padding:0!important;border:0!important}
 .pl-img .star:hover,.pl-img .star:focus-visible{transform:scale(1.14)}
 .pl-img .star.on{background:var(--y,#FFC72C);color:#1E2124;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 @media(max-width:1100px){.pl-info h3{font-size:.92rem}}
-@media(max-width:700px){.ab-banner.pl-banner{min-height:200px}.pl-grid{grid-template-columns:repeat(2,1fr);gap:8px}.pl-card.big{grid-column:1/-1}.pl-card.big .pl-img{aspect-ratio:16/10;height:auto}.pl-info p{max-height:none;opacity:1}.pl-info h3 span{padding:0}.pl-tabs{gap:2px 18px;margin-bottom:24px}.pl-tabs a{font-size:.8rem}.pl-info h3{font-size:.86rem}.pl-info p{font-size:.78rem}.pl-body{padding-block:28px 64px}.pl-img .star{width:34px;height:34px;font-size:19px;top:6px;right:6px}}
+@media(max-width:700px){.ab-banner.pl-banner{min-height:200px}.pl-grid{grid-template-columns:repeat(2,1fr);gap:8px}.pl-card.big{grid-column:1/-1}.pl-card.big .pl-img{aspect-ratio:16/10;height:auto}.pl-info{padding:0 10px 14px}.pl-info h3{font-size:.9rem;line-height:1.35}.pl-info p{display:none}.pl-card.big .pl-info p{display:block;max-height:none;opacity:1;margin-top:6px}.pl-card.big .pl-info h3{font-size:1.1rem}.pl-info h3 span{padding:0}.pl-tabs{gap:2px 18px;margin-bottom:24px}.pl-tabs a{font-size:.8rem}.pl-info h3{font-size:.86rem}.pl-info p{font-size:.78rem}.pl-body{padding-block:28px 64px}.pl-img .star{width:34px;height:34px;font-size:19px;top:6px;right:6px}}
 </style>
 <style id="banner-style">
 /* ẢNH NỀN BANNER dùng chung cho trang "Tất cả dự án" và trang chi tiết từng dự án.
@@ -839,6 +839,16 @@ body{line-height:1.8}
 .nav a{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;border-radius:0;padding:10px 14px;background:none!important;position:relative}
 .nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--fg);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
 .nav a:hover::after{transform:scaleX(1)}
+/* Chữ GIỚI THIỆU: gạch chân vàng chạy ra khi trỏ chuột */
+.ab-left .ab-title{width:fit-content;max-width:100%;padding-bottom:8px;cursor:pointer;background:linear-gradient(var(--y),var(--y)) no-repeat left bottom/0 3px;transition:background-size .55s var(--ease),color .3s,letter-spacing .55s var(--ease)}
+.ab-left .ab-title:hover,.stats-grid:hover .ab-left .ab-title{background-size:100% 3px;letter-spacing:.02em}
+/* Số liệu: zoom nhẹ khi trỏ vào từng ô */
+.stat .n,.kpi .n{transition:transform .45s var(--ease),color .3s;transform-origin:var(--to,50% 60%);will-change:transform}
+.stat,.kpi{cursor:default}
+.stat:hover .n,.kpi:hover .n{transform:scale(1.14)}
+.stats-grid>.stat .n{--to:0% 60%}.stats-grid>.stat:nth-child(6) .n,.stats-grid>.kpi:nth-child(2) .n{--to:100% 60%}.stats-grid>.kpi:first-child .n{--to:50% 60%}
+@media(hover:none){.ab-left .ab-title{background-size:100% 3px}}
+@media(max-width:600px){.nav{gap:0;width:100%;justify-content:space-between;flex-wrap:nowrap}.nav a{font-size:.62rem;letter-spacing:.07em;padding:8px 4px}.nav a::after{left:4px;right:4px}}
 /* Nút: góc vuông, chữ hoa thưa */
 .btn{border-radius:0;font-size:.74rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;padding:18px 32px;border-width:1px}
 .cf button{letter-spacing:.2em;text-transform:uppercase;font-weight:500;font-size:.74rem}
@@ -897,19 +907,21 @@ body{line-height:1.8}
 @keyframes ptl-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ptl-pulse{50%{box-shadow:0 0 0 11px rgba(255,199,44,0)}}
 /* Chi tiết bước */
-.pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:0;background:var(--card);border:1px solid var(--line);border-top:0;overflow:hidden;max-height:0;opacity:0;transition:max-height .7s var(--ease),opacity .5s,margin .5s}
-.pd.open{max-height:900px;opacity:1}
-.pd-img{aspect-ratio:16/10;overflow:hidden;background:var(--bg2)}
-.pd-img img{width:100%;height:100%;object-fit:cover;display:block;animation:pd-zoom 1.2s var(--ease) both}
-@keyframes pd-zoom{from{transform:scale(1.08);opacity:.4}to{transform:none;opacity:1}}
-.pd-txt{padding:clamp(18px,3vw,40px) clamp(18px,3vw,40px) clamp(18px,3vw,40px) 0;position:relative}
+.pd{--pdh:clamp(320px,32vw,440px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:stretch;margin-top:0;background:var(--card);border:1px solid var(--line);border-top:0;overflow:hidden;height:0;opacity:0;border-width:0;transition:height .6s var(--ease),opacity .4s}
+.pd.open{height:var(--pdh);opacity:1;border-width:0 1px 1px}
+/* Khung cố định: ảnh luôn cùng vị trí, cùng kích thước ở cả 7 bước */
+.pd-img{height:var(--pdh);overflow:hidden;background:var(--bg2)}
+.pd-img img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;animation:pd-fade .45s ease both}
+@keyframes pd-fade{from{opacity:0}to{opacity:1}}
+.pd-txt{padding:clamp(18px,3vw,36px) clamp(18px,3vw,36px) clamp(18px,3vw,36px) 0;position:relative;height:var(--pdh);overflow:auto;display:flex;flex-direction:column;justify-content:flex-start;animation:pd-fade .45s ease both}
 .pd-no{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:var(--accent)}
 .pd-txt h3{font-size:clamp(1.4rem,2.4vw,2rem);margin:8px 0 14px;text-transform:uppercase;letter-spacing:.03em}
 .pd-txt p{color:var(--muted)}
 .pd-txt ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .pd-txt li{padding-left:22px;position:relative}
 .pd-txt li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:8px;background:var(--y)}
-.pd-nav{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.pd.pd-measure{height:auto!important;border-width:0!important;margin:0}.pd-measure .pd-img{height:0!important}.pd-measure .pd-txt{height:auto!important;overflow:visible!important;animation:none}
+.pd-nav{display:flex;gap:10px;margin-top:auto;padding-top:22px;flex-wrap:wrap}
 .pd-nav button{font:500 .72rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;background:none;border:1px solid var(--fg);color:var(--fg);padding:11px 18px;cursor:pointer;transition:background .25s,color .25s}
 .pd-nav button:hover{background:var(--fg);color:var(--bg)}
 @media(max-width:900px){
@@ -922,7 +934,7 @@ body{line-height:1.8}
   .pt .stem{display:none}
   .pt button::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#fff}
   .pt .lb{opacity:1!important;align-self:center!important}
-  .pd{grid-template-columns:minmax(0,1fr)}.pd-txt{padding:0 18px 22px}
+  .pd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0}.pd.open{height:var(--pdh,auto)}.pd-img,.pd-measure .pd-img{height:auto!important;aspect-ratio:16/10}.pd-txt{height:auto;padding:18px 18px 20px;overflow:visible}.pd-nav{gap:8px}.pd-nav button{flex:1 1 auto;padding:13px 10px;text-align:center}.pd.pd-measure{grid-template-rows:auto auto}
 }
 </style>
 <script>
@@ -1609,14 +1621,28 @@ body{line-height:1.8}
         '<span class="stem" aria-hidden="true"></span><span class="lb"><em>'+n+'</em><b>'+esc(p.t)+'</b></span></button></li>';
     }).join('');
     var cur=-1;
-    function show(k){
-      if(k<0||k>=PROCESS.length) return;
-      var p=PROCESS[k], n=('0'+(k+1)).slice(-2), im=pic(k);
-      cur=k;
-      pd.innerHTML='<div class="pd-img">'+(im?'<img src="'+esc(im)+'" alt="'+esc(p.t)+'">':'')+'</div>'+
+    function inner(k,noImg){
+      var p=PROCESS[k], n=('0'+(k+1)).slice(-2), im=noImg?'':pic(k);
+      return '<div class="pd-img">'+(im?'<img src="'+esc(im)+'" alt="'+esc(p.t)+'">':'')+'</div>'+
         '<div class="pd-txt"><p class="pd-no">Bước '+n+' / 0'+PROCESS.length+'</p><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+
         (p.li&&p.li.length?'<ul>'+p.li.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
         '<div class="pd-nav"><button type="button" data-go="-1">← Bước trước</button><button type="button" data-go="1">Bước sau →</button><button type="button" data-go="x">Đóng</button></div></div>';
+    }
+    /* Khung chi tiết lấy chiều cao của bước DÀI NHẤT, nên mọi bước đều đủ chỗ, không phải cuộn và ảnh không nhảy */
+    function fit(){
+      var m=document.createElement('div');m.className='pd open pd-measure';
+      m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:'+pd.getBoundingClientRect().width+'px';
+      pd.parentNode.appendChild(m);var mx=0;
+      PROCESS.forEach(function(x,k){m.innerHTML=inner(k,true);mx=Math.max(mx,m.getBoundingClientRect().height);});
+      m.remove();
+      pd.style.setProperty('--pdh',Math.ceil(Math.max(mx,300))+'px');
+    }
+    var fitT;window.addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(fit,150);});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+    function show(k){
+      if(k<0||k>=PROCESS.length) return;
+      cur=k; fit();
+      pd.innerHTML=inner(k);
       pd.classList.add('open');
       $$('.pt',list).forEach(function(li,i){li.classList.toggle('sel',i===k);li.querySelector('button').setAttribute('aria-expanded',i===k?'true':'false');});
     }
@@ -1626,7 +1652,8 @@ body{line-height:1.8}
       var k=+b.getAttribute('data-k');
       if(k===cur){close();return;}
       show(k);
-      setTimeout(function(){pd.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});},120);
+      var r=pd.getBoundingClientRect();
+      if(r.top>window.innerHeight*.5||r.top<80) window.scrollTo({top:window.scrollY+r.top-110,behavior:reduce?'auto':'smooth'});
     });
     pd.addEventListener('click',function(e){
       var b=e.target.closest('button[data-go]'); if(!b) return;
